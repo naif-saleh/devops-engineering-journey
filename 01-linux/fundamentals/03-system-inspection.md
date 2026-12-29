@@ -1,29 +1,33 @@
-# 📊 الجزء الثالث: فحص النظام ومراقبة الأداء (System Inspection & Performance)
+<p align="right">
+  🌐 <strong>Language:</strong> <strong>English</strong> | <a href="./03-system-inspection.ar.md">العربية</a>
+</p>
 
-> **المسار:** `01-linux/fundamentals/03-system-inspection.md`  
-> **الهدف:** إتقان أوامر الفحص السريع لأي خادم Linux عند الدخول إليه لأول مرة (First 60 Seconds Inspection)، وفهم مؤشرات المعالج والذاكرة والقرص بشكل دقيق (`Load Average`, `Threads`, `Swap`, `VIRT`, `RES`).
+# 📊 Part 03: System Inspection & Performance Monitoring
+
+> **Path:** `01-linux/fundamentals/03-system-inspection.md`  
+> **Goal:** Master the essential "First 60 Seconds" server inspection commands and accurately interpret CPU, RAM, Disk, and process metrics (`Load Average`, `Threads`, `Swap`, `VIRT`, `RES`).
 
 ---
 
-## 1. جدول أوامر الفحص والمراقبة الأساسية
+## 1. Essential Inspection & Monitoring Commands
 
-| الأمر | الوظيفة | الخيارات الأكثر استخداماً في DevOps |
+| Command | Purpose | Common DevOps Flags |
 | :--- | :--- | :--- |
-| `whoami` | يعرض اسم المستخدم الحالي للجلسة. | `whoami` |
-| `id` | يعرض رقم المستخدم (`UID`)، المجموعة الأساسية (`GID`)، وجميع المجموعات المنتمي لها (مثل `sudo`, `docker`). | `id` أو `id username` |
-| `hostname` | يعرض اسم الخادم (Host Name). | `hostname -I` (لعرض عناوين الـ IP الخاصة بالجهاز) |
-| `uname` | يعرض معلومات النواة والمعمارية. | `uname -a` (كل المعلومات)، `uname -r` (إصدار النواة)، `uname -m` (المعمارية مثل `x86_64`) |
-| `uptime` | يعرض مدة تشغيل الخادم، عدد المستخدمين، ومتوسط الحمل (**Load Average**) لآخر `1, 5, 15` دقيقة. | `uptime` أو `uptime -p` (بصيغة مقروءة) |
-| `free` | يعرض استهلاك الذاكرة العشوائية (RAM) وذاكرة التبديل (Swap). | `free -h` (بصيغة مقروءة `Gi`/`Mi`)، `free -h -s 2` (تحديث كل ثانيتين) |
-| `df` | يعرض المساحة المستخدمة والمتاحة على الأقراص ونقاط التحميل (Mount Points). | `df -h` (المساحة)، `df -Th` (مع نوع نظام الملفات)، `df -i` (فحص الـ **Inodes**) |
-| `htop` | مراقب أداء تفاعلي فوري للمعالج، الذاكرة، الـ Swap، العمليات، والـ Threads. | `htop` (اختصارات: `F6` للفرز، `t` لعرض الشجرة، `H` لإظهار/إخفاء الـ Threads، `/` للبحث، `q` للخروج) |
+| `whoami` | Displays the current effective username. | `whoami` |
+| `id` | Displays `UID`, primary `GID`, and all supplementary groups (e.g., `sudo`, `docker`). | `id` or `id username` |
+| `hostname` | Displays the server's hostname. | `hostname -I` (displays all host IP addresses) |
+| `uname` | Displays kernel and hardware architecture info. | `uname -a` (all), `uname -r` (kernel release), `uname -m` (arch, e.g., `x86_64`) |
+| `uptime` | Displays uptime, logged-in users, and **Load Average** (`1, 5, 15` min). | `uptime` or `uptime -p` (human-readable) |
+| `free` | Displays RAM and Swap memory usage. | `free -h` (human-readable), `free -h -s 2` (refresh every 2s) |
+| `df` | Displays disk usage across mounted filesystems. | `df -h` (space), `df -Th` (with filesystem type), `df -i` (**Inode** usage) |
+| `htop` | Interactive real-time monitor for CPU, RAM, Swap, processes, and threads. | Keys: `F6` (sort), `t` (tree view), `H` (toggle user threads), `/` (search), `q` (quit) |
 
 ```bash
-# روتين الفحص السريع عند الدخول لأي سيرفر (First-Minute Triage)
+# First-Minute Server Triage Routine
 whoami && id
 hostname && hostname -I
 uname -a
-nproc                    # عدد أنوية المعالج (CPU Cores)
+nproc                    # Number of CPU cores
 uptime
 free -h
 df -Th
@@ -32,80 +36,78 @@ df -ih
 
 ---
 
-## 2. مفاهيم الأداء الأساسية التي يجب فهمها بدقة
+## 2. Core Performance Concepts Explained
 
-### أ. متوسط الحمل (Load Average) في `uptime`
-مثال مخرج `uptime`:
+### A. Load Average in `uptime`
+Example output:
 ```text
 14:32:10 up 12 days,  4:15,  1 user,  load average: 0.45, 0.80, 1.10
 ```
-- الأرقام الثلاثة تمثل متوسط عدد العمليات التي **تعمل أو تنتظر** المعالج (أو القرص I/O) خلال آخر **1 دقيقة**، **5 دقائق**، و **15 دقيقة**.
-- **القاعدة الذهبية:** قارن الـ Load Average دائماً بعدد أنوية المعالج (`nproc`):
-  - إذا كان لديك `4 Cores` و الـ Load = `2.0` ← النظام مرتاح (نصف الطاقة).
-  - إذا كان الـ Load = `4.0` ← النظام يعمل بكامل طاقته دون اختناق.
-  - إذا كان الـ Load = `8.0` ← هناك طابور انتظار واختناق واضح!
+- The three numbers represent the average number of processes **running or waiting** for CPU (or uninterruptible disk I/O) over the last **1 min**, **5 min**, and **15 min**.
+- **Golden Rule:** Always interpret Load Average relative to your CPU core count (`nproc`):
+  - `4 Cores` with Load `2.0` → Healthy (50% capacity).
+  - `4 Cores` with Load `4.0` → Fully utilized without queuing.
+  - `4 Cores` with Load `8.0` → Saturated / bottlenecked!
 
 ---
 
-### ب. الفرق بين Processes و Threads
-- **Process (العملية):** برنامج قيد التنفيذ يمتلك مساحة ذاكرة مستقلة وموارد خاصة به وله `PID`.
-- **Thread (الخيط التنفيذي):** أصغر وحدة تنفيذ داخل العملية. يمكن لعملية واحدة (مثل Nginx أو Java JVM أو Python Worker) تشغيل عدة **Threads** تتشارك نفس مساحة الذاكرة لتنفيذ مهام متوازية بسرعة أكبر وتكلفة أقل.
-- **في `htop`:** اضغط **`H`** لإظهار أو إخفاء الـ Threads الخاصة بالمستخدم (تظهر عادةً بلون أخضر مختلف عن العمليات الرئيسية).
+### B. Processes vs. Threads
+- **Process:** An executing program with its own isolated memory space, resources, and `PID`.
+- **Thread:** The smallest unit of execution inside a process. A single process (e.g., Nginx, JVM, Python worker) can spawn multiple **Threads** that share the same memory space to run tasks concurrently with lower overhead.
+- **In `htop`:** Press **`H`** to toggle displaying user-space threads (usually highlighted in green).
 
 ---
 
-### ج. ذاكرة التبديل (Swap)
-- **Swap** هي مساحة مخصصة على القرص الصلب (ملف أو قسم) يستخدمها النظام كـ "امتداد احتياطي" عندما تمتلئ الذاكرة العشوائية (RAM).
-- **كيف تعمل؟** تنقل النواة صفحات الذاكرة الخاملة مؤقتاً من الـ RAM إلى الـ Swap لإفساح المجال للتطبيقات النشطة.
-- **متى تصبح خطراً؟** القرص أبطأ بمئات المرات من الـ RAM. إذا بدأ النظام ينقل البيانات باستمرار ذهاباً وإياباً بين الـ RAM والـ Swap (**Swap Thrashing**)، ينهار أداء الخادم بالكامل.
-- لمعرفة درجة ميل النظام لاستخدام الـ Swap (من `0` إلى `100`):
+### C. Swap Memory
+- **Swap** is dedicated disk space (a file or partition) used as overflow when physical RAM fills up.
+- **How it works:** The Kernel moves inactive memory pages from RAM to Swap so active applications have room.
+- **Why it can be dangerous:** Disks are orders of magnitude slower than RAM. Heavy constant paging back and forth (**Swap Thrashing**) will bring server performance to a halt.
+- Check how aggressively Linux swaps (`0` to `100`):
   ```bash
   cat /proc/sys/vm/swappiness
   ```
 
 ---
 
-### د. الفرق بين `VIRT` و `RES` و `SHR` في `htop` / `top`
+### D. `VIRT` vs. `RES` vs. `SHR` in `htop` / `top`
 
-عند فحص استهلاك ذاكرة أي عملية في `htop`، ستجد 3 أعمدة أساسية:
-
-| العمود | الاسم الكامل | المعنى الدقيق | هل يمثل الاستهلاك الفعلي للـ RAM؟ |
+| Column | Full Name | Exact Meaning | Actual RAM Used? |
 | :--- | :--- | :--- | :--- |
-| **`VIRT`** | Virtual Memory Size | إجمالي الذاكرة الافتراضية التي **حجزتها/طلبتها** العملية (تشمل المكتبات المشتركة، الملفات المربوطة `mmap`، الـ Swap، والذاكرة المحجوزة التي لم تُستخدم فعلياً بعد). | ❌ **لا** — رقم كبير هنا طبيعي جداً ولا يعني تسرب ذاكرة بالضرورة. |
-| **`RES`** | Resident Set Size | الذاكرة الفعلية الحقيقية الموجودة حالياً في الـ **RAM** التي تستهلكها العملية (غير منقولة للـ Swap). | ✅ **نعم** — هذا هو المؤشر الأهم لمراقبة استهلاك الذاكرة الفعلي وتسرب الذاكرة (Memory Leaks). |
-| **`SHR`** | Shared Memory Size | الجزء من الـ `RES` الذي تتشاركه العملية مع عمليات أخرى (مثل مكتبات النظام المشتركة `.so`). | جزئياً (مشترك بين عدة عمليات). |
+| **`VIRT`** | Virtual Memory Size | Total virtual address space **requested/mapped** by the process (includes shared libraries, memory-mapped files `mmap`, Swap, and reserved memory not yet touched). | ❌ **No** — High `VIRT` is completely normal and does not indicate a memory leak. |
+| **`RES`** | Resident Set Size | Actual physical **RAM** currently occupied by the process (non-swapped). | ✅ **Yes** — The primary metric to monitor for real memory consumption and memory leaks. |
+| **`SHR`** | Shared Memory Size | Portion of `RES` that can be shared with other processes (e.g., shared `.so` libraries). | Partially (shared across processes). |
 
 ---
 
-## ⚠️ أخطاء شائعة وتنبيهات أمنية (Gotchas & Best Practices)
+## ⚠️ Gotchas & Best Practices
 
-1. **الذعر من انخفاض عمود `free` في أمر `free -h`:**
-   - Linux يستغل الذاكرة الفارغة كـ **Page Cache (`buff/cache`)** لتسريع قراءة القرص، ويحررها فوراً عند حاجة أي تطبيق لها.
-   - **الصواب:** راقب دائماً عمود **`available`**، وليس `free`.
-2. **سبب بطء `du -sh /*` وكيف نتجنبه:**
-   - تشغيل `du -sh /*` قد يعلق أو يستهلك وقتاً طويلاً جداً لأنه يحاول مسح أنظمة ملفات افتراضية (`/proc`, `/sys`, `/dev`) وأقراص الشبكة (NFS) والمجلدات الضخمة في وقت واحد.
-   - **الحل الآمن والسريع:** استخدم `-x` (`--one-file-system`) للبقاء داخل قرص الجذر فقط، أو حدد المجلد المستهدف:
+1. **Panicking over a low `free` column in `free -h`:**
+   - Linux intentionally uses spare RAM as **Page Cache (`buff/cache`)** to speed up disk reads and immediately reclaims it when applications need memory.
+   - **Rule:** Always check the **`available`** column, not `free`.
+2. **Why `du -sh /*` is slow and how to avoid it:**
+   - Running `du -sh /*` scans virtual filesystems (`/proc`, `/sys`, `/dev`), mounted network shares (NFS), and huge subtrees all at once, causing hangs and permission errors.
+   - **Safe & fast alternative:** Use `-x` (`--one-file-system`) to stay on the root filesystem only, or target a specific directory:
      ```bash
      sudo du -shx /* 2>/dev/null | sort -h
-     # أو فحص مجلد محدد بعمق واحد فقط
+     # Or inspect a specific directory 1 level deep
      sudo du -h --max-depth=1 /var 2>/dev/null | sort -h
      ```
-3. **رسالة `No space left on device` رغم وجود مساحة فارغة في `df -h`:**
-   - قد تكون **الـ Inodes** قد امتلأت (بسبب ملايين الملفات الصغيرة مثل ملفات الـ cache أو sessions). تحقق دائماً عبر `df -ih`.
-4. **استخدام `htop` بحذر مع صلاحيات `root`:**
-   - الضغط بالخطأ على `F9` (`kill`) وأنت فاتح `htop` بصلاحيات `sudo` قد يوقف خدمة إنتاج حرجة فوراً. افتح `htop` بدون `sudo` للمراقبة العادية.
+3. **`No space left on device` when `df -h` shows free space:**
+   - You likely ran out of **Inodes** (caused by millions of tiny files like cache or session files). Always verify with `df -ih`.
+4. **Be cautious running `htop` with `sudo`:**
+   - Accidentally pressing `F9` (`kill`) in a privileged `htop` session can terminate critical production services. Run `htop` without `sudo` for routine monitoring.
 
 ---
 
-## 🧪 التمرين العملي (Hands-on Lab)
+## 🧪 Hands-on Lab
 
-**الهدف:** إنشاء لقطة فحص كاملة (Health Snapshot) للخادم الحالي وحفظها في ملفات منظمة.
+**Objective:** Generate a structured system health snapshot and save it to disk.
 
 ```bash
-# 1. إنشاء مجلد التمرين
+# 1. Create the lab directory
 mkdir -p ~/linux-lab/part03-inspection
 
-# 2. حفظ هوية المستخدم والنظام
+# 2. Save identity and system summary
 {
   echo "User: $(whoami)"
   echo "ID: $(id)"
@@ -115,17 +117,17 @@ mkdir -p ~/linux-lab/part03-inspection
   echo "Uptime: $(uptime)"
 } > ~/linux-lab/part03-inspection/system-summary.txt
 
-# 3. حفظ حالة الذاكرة والأقراص والـ Inodes
+# 3. Save memory, disk space, and inode reports
 free -h > ~/linux-lab/part03-inspection/memory.txt
 df -Th > ~/linux-lab/part03-inspection/disk-space.txt
 df -ih > ~/linux-lab/part03-inspection/disk-inodes.txt
 
-# 4. عرض ملخص التقرير
+# 4. Review summary
 cat ~/linux-lab/part03-inspection/system-summary.txt
 cat ~/linux-lab/part03-inspection/memory.txt
 ```
 
-### النتيجة المتوقعة (Expected Output):
+### Expected Output:
 ```text
 User: devops
 ID: uid=1000(devops) gid=1000(devops) groups=1000(devops),27(sudo)
@@ -138,7 +140,7 @@ Mem:           7.7Gi       1.4Gi       4.2Gi       120Mi       2.1Gi       6.0Gi
 Swap:          2.0Gi          0B       2.0Gi
 ```
 
-### الهيكل الشجري النهائي:
+### Final Directory Tree:
 ```text
 ~/linux-lab/
 └── part03-inspection/
@@ -150,11 +152,10 @@ Swap:          2.0Gi          0B       2.0Gi
 
 ---
 
-## ⚡ خلاصة سريعة (TL;DR)
+## ⚡ Quick Summary (TL;DR)
 
-- **هوية ومعلومات النظام:** `whoami`, `id`, `hostname`, `uname -a`.
-- **الحمل والأداء:** `uptime` يُقرأ بمقارنته مع `nproc` (عدد الأنوية).
-- **الذاكرة:** في `free -h` راقب **`available`** وليس `free`؛ والـ **Swap** هو خط دفاع احتياطي على القرص (امتلاؤه النشط = بطء حاد).
-- **الفرق بين `VIRT` و `RES`:** `VIRT` = الذاكرة الافتراضية المحجوزة، أما **`RES`** = الاستهلاك الفعلي الحقيقي من الـ RAM.
-- **الأقراص:** `df -Th` للمساحة، `df -ih` للـ Inodes، وتجنب `du -sh /*` واستبدله بـ `du -shx /*`.
-
+- **Identity & OS:** `whoami`, `id`, `hostname`, `uname -a`.
+- **Load Average:** Always compare `uptime` against `nproc` (CPU core count).
+- **Memory:** Check **`available`** in `free -h`, not `free`. Heavy **Swap** activity degrades performance drastically.
+- **`VIRT` vs. `RES`:** `VIRT` = reserved virtual memory; **`RES`** = actual physical RAM used.
+- **Disk:** `df -Th` for space, `df -ih` for Inodes, and use `du -shx /*` instead of `du -sh /*`.

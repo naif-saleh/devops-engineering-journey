@@ -1,105 +1,107 @@
-# 📁 الجزء الخامس: التعامل مع الملفات والمجلدات (Files & Directories Operations)
+<p align="right">
+  🌐 <strong>Language:</strong> <strong>English</strong> | <a href="./02-files-and-directories.ar.md">العربية</a>
+</p>
 
-> **المسار:** `01-linux/filesystem/02-files-and-directories.md`  
-> **الهدف:** إتقان الأوامر اليومية للتنقل، إنشاء، نسخ، نقل، استعراض، وفحص الملفات والمجلدات في Linux، وفهم إعادة التوجيه (`>` مقابل `>>`) بأمان واحترافية.
+# 📁 Part 05: Files & Directories Operations
 
----
-
-## 1. جدول أوامر التعامل مع الملفات والمجلدات
-
-| الأمر | الوظيفة | مثال عملي مباشر | ملاحظات مهمة |
-| :--- | :--- | :--- | :--- |
-| **`pwd`** | طباعة المسار الحالي الكامل (Print Working Directory). | `pwd` | استخدم `pwd -P` لإظهار المسار الحقيقي بدون روابط رمزية. |
-| **`ls -la`** | عرض جميع الملفات (بما فيها المخفية `.`) بالتفصيل. | `ls -lah /var/log` | إضافة `-h` تجعل الأحجام مقروءة (`K`, `M`, `G`). |
-| **`cd`** | تغيير المجلد الحالي (Change Directory). | `cd /etc/nginx` | `cd ~` أو `cd` للعودة للمنزل، `cd -` للعودة للمجلد السابق، `cd ..` للأعلى مستوى. |
-| **`mkdir -p`** | إنشاء مجلد مع إنشاء أي مجلدات أب غير موجودة تلقائياً. | `mkdir -p app/{src,config,logs}` | لا يعطي خطأ إذا كان المجلد موجوداً مسبقاً. |
-| **`touch`** | إنشاء ملف فارغ جديد، أو تحديث وقت التعديل لملف موجود. | `touch app/config/app.env` | يمكن إنشاء عدة ملفات دفعة واحدة: `touch a.txt b.txt`. |
-| **`cp`** | نسخ الملفات والمجلدات. | `cp -r src/ backup/` | استخدم `-a` (Archive) للحفاظ على الصلاحيات والتواريخ والروابط، و `-i` للتأكيد قبل الاستبدال. |
-| **`mv`** | نقل الملفات/المجلدات أو إعادة تسميتها (Rename). | `mv old.conf new.conf` | استخدم `mv -i` لتجنب الكتابة فوق ملف موجود بالخطأ. |
-| **`cat`** | طباعة كامل محتوى ملف نصي صغير أو دمج عدة ملفات. | `cat /etc/hosts` | أضف `-n` لترقيم الأسطر. غير مناسب للملفات الضخمة! |
-| **`less`** | تصفح الملفات الكبيرة صفحة بصفحة دون تحميلها كلها بالذاكرة. | `less /var/log/syslog` | اختصارات: `/` للبحث، `n` للنتيجة التالية، `G` لآخر الملف، `g` لأوله، `q` للخروج. |
-| **`head`** | عرض أول `10` أسطر من الملف (افتراضياً). | `head -n 20 app.log` | ممتاز لمعاينة الترويسة (Header) في ملفات CSV و Logs. |
-| **`tail`** | عرض آخر `10` أسطر من الملف، أو متابعته لحظياً. | `tail -n 50 -f app.log` | خيار **`-f`** (Follow) أساسي لمتابعة السجلات الحية أثناء الـ Debugging. |
-| **`file`** | كشف النوع الحقيقي للملف (بناءً على محتواه وليس امتداده!). | `file /usr/bin/ls` | يكشف إذا كان الملف نصاً (ASCII) أم تنفيذياً (ELF) أم مضغوطاً (gzip) أم صورة. |
-| **`stat`** | عرض البيانات الوصفية الكاملة (Metadata) للملف. | `stat /etc/hosts` | يعرض: الحجم، الـ Inode، الصلاحيات (Octal & Symbolic)، وأوقات `Access`, `Modify`, `Change`. |
+> **Path:** `01-linux/filesystem/02-files-and-directories.md`  
+> **Goal:** Master daily Linux commands for navigating, creating, copying, moving, viewing, and inspecting files and directories, plus safely using output redirection (`>` vs. `>>`).
 
 ---
 
-## 2. إعادة التوجيه: الفرق بين `>` و `>>`
+## 1. Essential File & Directory Commands
 
-إعادة التوجيه (Output Redirection) تتيح لك حفظ مخرجات أي أمر داخل ملف بدلاً من طباعتها على الشاشة:
-
-| العامل | السلوك | إذا لم يكن الملف موجوداً | إذا كان الملف موجوداً بالفعل |
+| Command | Purpose | Practical Example | Important Notes |
 | :--- | :--- | :--- | :--- |
-| **`>`** | **استبدال كامل (Overwrite)** | ينشئ الملف ويكتب فيه. | ⚠️ **يمسح محتوى الملف القديم بالكامل** ويكتب الجديد مكانه! |
-| **`>>`** | **إلحاق في النهاية (Append)** | ينشئ الملف ويكتب فيه. | ✅ **يحافظ على المحتوى القديم** ويضيف الجديد في نهاية الملف. |
+| **`pwd`** | Print current working directory. | `pwd` | Use `pwd -P` to resolve symlinks and show the physical path. |
+| **`ls -la`** | List all files (including hidden `.` files) in detailed format. | `ls -lah /var/log` | Add `-h` for human-readable file sizes (`K`, `M`, `G`). |
+| **`cd`** | Change current directory. | `cd /etc/nginx` | `cd ~` or `cd` = home, `cd -` = previous directory, `cd ..` = parent directory. |
+| **`mkdir -p`** | Create nested directories, auto-creating missing parents. | `mkdir -p app/{src,config,logs}` | Succeeds silently if the directory already exists. |
+| **`touch`** | Create an empty file, or update timestamps of an existing file. | `touch app/config/app.env` | Supports multiple files at once: `touch a.txt b.txt`. |
+| **`cp`** | Copy files and directories. | `cp -r src/ backup/` | Use `-a` (archive) to preserve permissions, timestamps & symlinks; `-i` to prompt before overwrite. |
+| **`mv`** | Move or rename files and directories. | `mv old.conf new.conf` | Use `mv -i` to avoid silently overwriting existing files. |
+| **`cat`** | Print full contents of small text files or concatenate files. | `cat /etc/hosts` | Add `-n` for line numbers. Avoid on huge files! |
+| **`less`** | Page through large files efficiently without loading all into RAM. | `less /var/log/syslog` | Keys: `/` (search), `n` (next match), `G` (end), `g` (start), `q` (quit). |
+| **`head`** | Show the first `10` lines of a file (default). | `head -n 20 app.log` | Great for inspecting CSV/log headers. |
+| **`tail`** | Show the last `10` lines of a file, or stream live updates. | `tail -n 50 -f app.log` | **`-f`** (follow) is essential for live log debugging. |
+| **`file`** | Detect a file's true type by inspecting its content (not its extension). | `file /usr/bin/ls` | Distinguishes ASCII text, ELF binaries, gzip archives, images, etc. |
+| **`stat`** | Display complete file metadata. | `stat /etc/hosts` | Shows size, Inode, permissions (octal & symbolic), and Access/Modify/Change timestamps. |
+
+---
+
+## 2. Output Redirection: `>` vs. `>>`
+
+Output redirection sends a command's standard output (`stdout`) into a file instead of printing it to the terminal:
+
+| Operator | Behavior | If File Does Not Exist | If File Already Exists |
+| :--- | :--- | :--- | :--- |
+| **`>`** | **Overwrite** | Creates the file and writes output. | ⚠️ **Wipes all existing content** and replaces it! |
+| **`>>`** | **Append** | Creates the file and writes output. | ✅ **Preserves existing content** and appends to the end. |
 
 ```bash
-# 1. إنشاء ملف جديد (أو استبدال محتواه بالكامل) باستخدام >
+# 1. Create (or overwrite) a file using >
 echo "Line 1: Server initialized" > deploy.log
 
-# 2. إضافة سطر جديد في نهاية الملف دون حذف القديم باستخدام >>
+# 2. Append a new line safely using >>
 echo "Line 2: Health check passed" >> deploy.log
 
-# 3. عرض النتيجة
+# 3. Verify contents
 cat deploy.log
 # Line 1: Server initialized
 # Line 2: Health check passed
 ```
 
-> 💡 **إضافة مفيدة للعمل اليومي:**
-> - `2> error.log` : توجيه **رسائل الخطأ فقط (`stderr`)** إلى ملف.
-> - `&> all.log` أو `> all.log 2>&1` : توجيه **المخرجات العادية والأخطاء معاً** إلى نفس الملف.
+> 💡 **Bonus Redirection Operators:**
+> - `2> error.log` : Redirect **errors only (`stderr`)** to a file.
+> - `&> all.log` or `> all.log 2>&1` : Redirect **both `stdout` and `stderr`** to the same file.
 
 ---
 
-## ⚠️ أخطاء شائعة وتنبيهات أمنية (Gotchas & Best Practices)
+## ⚠️ Gotchas & Best Practices
 
-1. **الفرق بين `ls -ls` و `ls -la`:**
-   - `ls -la` يعرض الملفات المخفية (مثل `.env` و `.gitignore`) مع التفاصيل الكاملة.
-   - `ls -ls` لا يعرض الملفات المخفية، بل يطبع حجم الكتل (Blocks) في العمود الأول.
-2. **تجنب `rm -rf` أثناء التعلم (وحتى في Production بحذر شديد!):**
-   - في Linux، الحذف بـ `rm` **نهائي ولا يذهب لسلة المحذوفات (Trash)**.
-   - خطأ بسيط مثل مسافة زائدة في `rm -rf / tmp` قد يمسح النظام بالكامل!
-   - **أفضل الممارسات:**
-     - استخدم `rm -i` (يطلب تأكيداً) أو اختبر النمط بـ `ls` أولاً قبل حذفه.
-     - عند حذف مجلد فارغ استخدم `rmdir`.
-3. **مسح ملف إعدادات مهم بالخطأ عبر `>` بدلاً من `>>`:**
-   - مثل كتابة `echo "127.0.0.1 app.local" > /etc/hosts` (ستمسح ملف `/etc/hosts` بالكامل!).
-   - للحماية المؤقتة في جلستك، يمكنك تفعيل: `set -o noclobber` (يمنع `>` من الكتابة فوق ملف موجود).
-4. **استخدام `cat` على ملف ضخم أو ملف Binary:**
-   - تشغيل `cat` على ملف سجل بحجم `5GB` أو ملف تنفيذي قد يجمّد الـ Terminal أو يشوّه عرضه. افحص نوع الملف بـ `file` أولاً، وتصفح الملفات الكبيرة بـ `less` أو `head`/`tail`.
-5. **نسيان خيار `-r` عند نسخ المجلدات بـ `cp`:**
-   - أمر `cp dir1 dir2` سيفشل للمجلدات؛ يجب استخدام `cp -r` أو `cp -a`.
+1. **`ls -ls` vs. `ls -la`:**
+   - `ls -la` reveals hidden files (like `.env`, `.gitignore`) in long format.
+   - `ls -ls` does NOT show hidden files; it prints allocated disk blocks in the first column.
+2. **Avoid `rm -rf` while learning (and use extreme care in Production):**
+   - `rm` is **permanent**—there is no Recycle Bin.
+   - A stray space like `rm -rf / tmp` can wipe an entire system!
+   - **Safer habits:** Use `rm -i` (interactive prompt), preview targets with `ls` first, and use `rmdir` for empty directories.
+3. **Accidently wiping a config file with `>` instead of `>>`:**
+   - Running `echo "127.0.0.1 app.local" > /etc/hosts` destroys `/etc/hosts`!
+   - You can enable `set -o noclobber` in your shell to prevent `>` from overwriting existing files.
+4. **Running `cat` on massive logs or binary files:**
+   - `cat` on a 5GB log or an ELF binary can freeze or garble your terminal. Check with `file` first, and use `less`, `head`, or `tail`.
+5. **Forgetting `-r` when copying directories:**
+   - `cp dir1 dir2` fails on directories; always use `cp -r` or `cp -a`.
 
 ---
 
-## 🧪 التمرين العملي (Hands-on Lab)
+## 🧪 Hands-on Lab
 
-**الهدف:** بناء هيكل مشروع مصغّر باستخدام أوامر الملفات والمجلدات، اختبار `>` و `>>`، وفحص الملفات باستخدام `file`, `stat`, `head`, `tail`.
+**Objective:** Build a mini project structure, test `>` vs. `>>`, and inspect files with `file`, `stat`, `head`, and `tail`.
 
 ```bash
-# 1. إنشاء هيكل مجلدات متداخل بأمر واحد
+# 1. Create nested directories in one command
 mkdir -p ~/linux-lab/part05-files/{configs,logs,backups}
 cd ~/linux-lab/part05-files
 pwd
 
-# 2. إنشاء ملفات إعدادات وسجلات
+# 2. Create config and hidden files, write and append lines
 touch configs/app.conf configs/.secret-env
 echo "APP_ENV=staging" > configs/app.conf
 echo "APP_PORT=8080" >> configs/app.conf
 
-# 3. توليد ملف سجل من 15 سطراً
+# 3. Generate a 15-line log file
 for i in $(seq 1 15); do
   echo "2026-12-29 16:00:$i [INFO] Request #$i processed" >> logs/app.log
 done
 
-# 4. نسخ ملف الإعدادات للنسخ الاحتياطي ونقل/إعادة تسمية ملف تجريبي
+# 4. Backup config with cp -a and rename a log file with mv
 cp -a configs/app.conf backups/app.conf.bak
 touch logs/temp.log
 mv logs/temp.log logs/archived.log
 
-# 5. فحص الملفات (نوعها، بياناتها، بدايتها، ونهايتها)
+# 5. Inspect files
 ls -la configs/
 file configs/app.conf
 stat -c "File: %n | Size: %s bytes | Inode: %i | Perms: %A" configs/app.conf
@@ -107,7 +109,7 @@ head -n 3 logs/app.log
 tail -n 3 logs/app.log
 ```
 
-### النتيجة المتوقعة (Expected Output):
+### Expected Output:
 ```text
 /home/devops/linux-lab/part05-files
 total 12
@@ -125,7 +127,7 @@ File: configs/app.conf | Size: 30 bytes | Inode: 1442015 | Perms: -rw-r--r--
 2026-12-29 16:00:15 [INFO] Request #15 processed
 ```
 
-### الهيكل الشجري النهائي:
+### Final Directory Tree:
 ```text
 ~/linux-lab/
 └── part05-files/
@@ -141,11 +143,10 @@ File: configs/app.conf | Size: 30 bytes | Inode: 1442015 | Perms: -rw-r--r--
 
 ---
 
-## ⚡ خلاصة سريعة (TL;DR)
+## ⚡ Quick Summary (TL;DR)
 
-- **التنقل والإنشاء:** `pwd`، `cd -` (السابق)، `ls -lah` (الكل + أحجام مقروءة)، `mkdir -p` (مسارات متداخلة)، `touch`.
-- **النسخ والنقل:** `cp -a` للنسخ مع حفظ الخصائص، `mv -i` للنقل أو إعادة التسمية بأمان.
-- **القراءة والفحص:** `cat` للملفات الصغيرة، `less` للكبيرة، `head`/`tail -f` للبداية والنهاية الحية، `file` لمعرفة النوع الحقيقي، `stat` للـ Inode والبيانات الوصفية.
-- **إعادة التوجيه:** **`>`** يمسح القديم ويستبدله، أما **`>>`** فيضيف في النهاية دون حذف.
-- **قاعدة أمان:** تجنب `rm -rf` أثناء التعلم، وتأكد من المسار بـ `ls` قبل أي عملية حذف.
-
+- **Navigate & Create:** `pwd`, `cd -` (previous), `ls -lah` (all + human-readable), `mkdir -p`, `touch`.
+- **Copy & Move:** `cp -a` (preserve metadata), `mv -i` (safe move/rename).
+- **Read & Inspect:** `cat` (small), `less` (large), `head`/`tail -f` (live logs), `file` (true type), `stat` (metadata & Inode).
+- **Redirection:** **`>`** overwrites; **`>>`** appends safely.
+- **Safety Rule:** Avoid `rm -rf` while learning and always verify paths with `ls` before deleting.

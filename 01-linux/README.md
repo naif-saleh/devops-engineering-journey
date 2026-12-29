@@ -1,35 +1,38 @@
+<p align="right">
+  🌐 <strong>Language:</strong> <strong>English</strong> | <a href="./README.ar.md">العربية</a>
+</p>
+
 # 🐧 01 - Linux for DevOps Engineers
 
-مرجع عملي شامل (Cheat Sheet & Study Guide) لتعلم **Linux** من الأساسيات حتى إدارة الأنظمة في بيئات الإنتاج (Production)، ضمن رحلة **`devops-engineering-journey`**.
+A practical, production-oriented **Cheat Sheet & Study Guide** for mastering **Linux**—from core fundamentals to real-world system administration—as part of the **`devops-engineering-journey`** repository.
 
 ---
 
-## 🗺️ خريطة المحتوى (Table of Contents)
+## 🗺️ Table of Contents
 
-### 1️⃣ الأساسيات والبنية والمراقبة (`fundamentals/`)
-| الجزء | الملف | المواضيع المغطاة |
+### 1️⃣ Fundamentals, Architecture & System Inspection (`fundamentals/`)
+| Part | File | Topics Covered |
 | :--- | :--- | :--- |
-| **الجزء الأول** | [`fundamentals/01-basics-and-distros.md`](./fundamentals/01-basics-and-distros.md) | مفهوم Linux، الفرق بين Kernel و Distribution، مقارنة Ubuntu / Debian / RHEL |
-| **الجزء الثاني** | [`fundamentals/02-architecture.md`](./fundamentals/02-architecture.md) | طبقات النظام، User Space vs Kernel Space، رحلة تنفيذ الأمر `ls -la` حتى العتاد |
-| **الجزء الثالث** | [`fundamentals/03-system-inspection.md`](./fundamentals/03-system-inspection.md) | أوامر الفحص والمراقبة (`whoami`, `id`, `uname`, `uptime`, `free`, `df`, `htop`)، شرح Threads و Swap و `RES` vs `VIRT` |
+| **Part 01** | [`fundamentals/01-basics-and-distros.md`](./fundamentals/01-basics-and-distros.md) | What Linux is, Kernel vs. Distribution, comparing Ubuntu / Debian / RHEL |
+| **Part 02** | [`fundamentals/02-architecture.md`](./fundamentals/02-architecture.md) | System layers, User Space vs. Kernel Space, tracing `ls -la` down to hardware |
+| **Part 03** | [`fundamentals/03-system-inspection.md`](./fundamentals/03-system-inspection.md) | System inspection (`whoami`, `id`, `uname`, `uptime`, `free`, `df`, `htop`), Threads, Swap, `VIRT` vs. `RES` |
 
-### 2️⃣ نظام الملفات والتعامل معه (`filesystem/`)
-| الجزء | الملف | المواضيع المغطاة |
+### 2️⃣ Filesystem & File Operations (`filesystem/`)
+| Part | File | Topics Covered |
 | :--- | :--- | :--- |
-| **الجزء الرابع** | [`filesystem/01-filesystem-hierarchy.md`](./filesystem/01-filesystem-hierarchy.md) | بنية الجذر `/`، الروابط الرمزية (`bin -> usr/bin`)، المجلدات الأساسية، `/etc/machine-id`، وتنظيف السجلات بأمان |
-| **الجزء الخامس** | [`filesystem/02-files-and-directories.md`](./filesystem/02-files-and-directories.md) | أوامر الملفات والمجلدات (`pwd`, `ls -la`, `mkdir -p`, `cp`, `mv`, `less`, `tail`, `file`, `stat`) والفرق بين `>` و `>>` |
+| **Part 04** | [`filesystem/01-filesystem-hierarchy.md`](./filesystem/01-filesystem-hierarchy.md) | Root `/` hierarchy, merged `/usr` symlinks (`bin -> usr/bin`), core directories, `/etc/machine-id`, safe log cleanup |
+| **Part 05** | [`filesystem/02-files-and-directories.md`](./filesystem/02-files-and-directories.md) | Core file/directory commands (`pwd`, `ls -la`, `mkdir -p`, `cp`, `mv`, `less`, `tail`, `file`, `stat`), `>` vs. `>>` |
 
-### 🔜 الأقسام القادمة
-- [`permissions/`](./permissions/) — الصلاحيات، الملكية، `chmod`, `chown`, `umask`, و ACLs.
-- [`processes/`](./processes/) — إدارة العمليات، الإشارات (`kill`, `SIGTERM`, `SIGKILL`)، والعمل في الخلفية.
-- [`services/`](./services/) — إدارة الخدمات عبر `systemd` و `systemctl` و `journalctl`.
+### 🔜 Upcoming Sections
+- [`permissions/`](./permissions/) — Permissions, ownership, `chmod`, `chown`, `umask`, and ACLs.
+- [`processes/`](./processes/) — Process lifecycle, signals (`kill`, `SIGTERM`, `SIGKILL`), and background jobs.
+- [`services/`](./services/) — Managing services with `systemd`, `systemctl`, and `journalctl`.
 
 ---
 
-## 🎯 كيف تستخدم هذا المرجع؟
-1. اقرأ الشرح النظري السريع وافهم **لماذا** يعمل النظام بهذه الطريقة.
-2. طبّق أوامر كل قسم مباشرة في الـ Terminal (يفضل على VM أو حاوية Docker للتجربة الآمنة).
-3. راجع قسم **⚠️ أخطاء شائعة وتنبيهات أمنية** لتجنب أخطاء بيئات الإنتاج.
-4. نفّذ **التمرين العملي (Hands-on Lab)** وقارن نتيجتك بالنتيجة المتوقعة.
-5. قبل أي مقابلة عمل، راجع قسم **خلاصة سريعة (TL;DR)** في نهاية كل ملف.
-
+## 🎯 How to Use This Guide
+1. Read the core concepts to understand **why** Linux behaves the way it does.
+2. Run the commands directly in a terminal (ideally inside a VM or Docker container).
+3. Pay close attention to the **⚠️ Gotchas & Best Practices** section to avoid production incidents.
+4. Complete each **Hands-on Lab** and compare your output against the expected output.
+5. Review the **Quick Summary (TL;DR)** at the end of each guide for 30-second interview prep.
